@@ -1,5 +1,6 @@
 from typing import Any, Dict, Optional, Union
 
+import pydantic as pd
 from pydantic_core import core_schema as pcs
 
 from pydantic_xml import errors
@@ -50,6 +51,9 @@ class TextSerializer(Serializer):
             exclude_none: bool = False,
             exclude_unset: bool = False,
     ) -> Optional[XmlElementWriter]:
+        if value is pd.MISSING:
+            return element
+
         if value is None and (skip_empty or exclude_none):
             return element
 
@@ -119,6 +123,9 @@ class AttributeSerializer(Serializer):
             exclude_none: bool = False,
             exclude_unset: bool = False,
     ) -> Optional[XmlElementWriter]:
+        if value is pd.MISSING:
+            return element
+
         if value is None and (skip_empty or exclude_none):
             return element
 
@@ -184,6 +191,9 @@ class ElementSerializer(TextSerializer):
             exclude_none: bool = False,
             exclude_unset: bool = False,
     ) -> Optional[XmlElementWriter]:
+        if value is pd.MISSING:
+            return element
+
         if value is None and (skip_empty or exclude_none):
             return element
 

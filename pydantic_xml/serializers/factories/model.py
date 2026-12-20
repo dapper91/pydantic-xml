@@ -187,7 +187,7 @@ class ModelSerializer(BaseModelSerializer):
                 custom_field_serializer(value, element, getattr(value, field_name), field_name)
             else:
                 field_serializer.serialize(
-                    element, getattr(value, field_name), encoded[field_name],
+                    element, getattr(value, field_name), encoded.get(field_name, pd.MISSING),
                     skip_empty=skip_empty,
                     exclude_none=exclude_none,
                     exclude_unset=exclude_unset,
@@ -415,6 +415,9 @@ class ModelProxySerializer(BaseModelSerializer):
             exclude_unset: bool = False,
     ) -> Optional[XmlElementWriter]:
         assert self._model.__xml_serializer__ is not None, f"model {self._model.__name__} is partially initialized"
+
+        if value is pd.MISSING:
+            return None
 
         if exclude_none and value is None:
             return None
