@@ -485,3 +485,24 @@ def test_no_xml_annotation():
     assert actual_obj == expected_obj
 
     assert actual_obj.model_dump() == expected_json
+
+
+@pytest.mark.parametrize(
+    'expected_attr, expected_field, expected_xml',
+    [
+        (pd.MISSING, pd.MISSING, '<model></model>'),
+        (1, pd.MISSING, '<model attr1="1"></model>'),
+        (pd.MISSING, 1, '<model><field1>1</field1></model>'),
+    ],
+)
+def test_pydantic_missing(expected_attr: int, expected_field: int, expected_xml: str):
+    class TestModel(BaseXmlModel, tag="model"):
+        attr1: int | pd.MISSING = attr(default=pd.MISSING)
+        field1: int | pd.MISSING = element(default=pd.MISSING)
+
+    actual_obj = TestModel.from_xml(expected_xml)
+    expected_obj = TestModel(attr1=expected_attr, field1=expected_field)
+    assert actual_obj == expected_obj
+
+    actual_xml = actual_obj.to_xml()
+    assert_xml_equal(actual_xml, expected_xml.encode())
