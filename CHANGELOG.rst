@@ -1,6 +1,12 @@
 Changelog
 =========
 
+2.23.0 (2026-12-20)
+-------------------
+
+- feat: pydantic MISSING sentinel support added.
+
+
 2.22.0 (2026-10-18)
 -------------------
 

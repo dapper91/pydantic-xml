@@ -46,6 +46,7 @@ class SchemaTypeFamily(IntEnum):
 
 TYPE_FAMILY = {
     'none':             SchemaTypeFamily.PRIMITIVE,
+    'missing-sentinel': SchemaTypeFamily.PRIMITIVE,
     'bool':             SchemaTypeFamily.PRIMITIVE,
     'int':              SchemaTypeFamily.PRIMITIVE,
     'float':            SchemaTypeFamily.PRIMITIVE,
