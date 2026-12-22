@@ -9,6 +9,24 @@ from pydantic import ConfigDict
 from pydantic_xml import BaseXmlModel, RootXmlModel, attr, create_model, element, wrapped
 
 
+def test_literal_search_mode():
+    class Model(BaseXmlModel, tag='model', search_mode='unordered'):
+        first: int = element()
+        second: int = element()
+
+    DynamicModel = create_model(
+        'DynamicModel',
+        __tag__='model',
+        __search_mode__='unordered',
+        first=(int, element()),
+        second=(int, element()),
+    )
+
+    xml = '<model><second>2</second><first>1</first></model>'
+    assert Model.from_xml(xml).model_dump() == {'first': 1, 'second': 2}
+    assert DynamicModel.from_xml(xml).model_dump() == {'first': 1, 'second': 2}
+
+
 def test_primitive_types():
     TestModel = create_model(
         'TestModel',

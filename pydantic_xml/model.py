@@ -1,5 +1,5 @@
 import typing
-from typing import Any, Callable, ClassVar, Dict, Generic, Optional, Tuple, Type, TypeVar, Union
+from typing import Any, Callable, ClassVar, Dict, Generic, Literal, Optional, Tuple, Type, TypeVar, Union
 
 import pydantic as pd
 import pydantic_core as pdc
@@ -30,6 +30,7 @@ __all__ = (
 
 
 Model = TypeVar('Model', bound='BaseXmlModel')
+_SearchModeInput = Union[SearchMode, Literal['strict', 'ordered', 'unordered']]
 
 
 def create_model(
@@ -40,7 +41,7 @@ def create_model(
         __nsmap__: Optional[NsMap] = None,
         __ns_attrs__: Optional[bool] = None,
         __skip_empty__: Optional[bool] = None,
-        __search_mode__: Optional[SearchMode] = None,
+        __search_mode__: Optional[_SearchModeInput] = None,
         __base__: Union[Type[Model], Tuple[Type[Model], ...], None] = None,
         __module__: Optional[str] = None,
         **kwargs: Any,
@@ -169,7 +170,7 @@ class BaseXmlModel(BaseModel, __xml_abstract__=True, metaclass=XmlModelMeta):
             nsmap: Optional[NsMap] = None,
             ns_attrs: Optional[bool] = None,
             skip_empty: Optional[bool] = None,
-            search_mode: Optional[SearchMode] = None,
+            search_mode: Optional[_SearchModeInput] = None,
             **kwargs: Any,
     ):
         """
@@ -189,7 +190,7 @@ class BaseXmlModel(BaseModel, __xml_abstract__=True, metaclass=XmlModelMeta):
         cls.__xml_ns__ = ns if ns is not None else getattr(cls, '__xml_ns__', None)
         cls.__xml_ns_attrs__ = ns_attrs if ns_attrs is not None else getattr(cls, '__xml_ns_attrs__', False)
         cls.__xml_skip_empty__ = skip_empty if skip_empty is not None else getattr(cls, '__xml_skip_empty__', None)
-        cls.__xml_search_mode__ = search_mode if search_mode is not None \
+        cls.__xml_search_mode__ = SearchMode(search_mode) if search_mode is not None \
             else getattr(cls, '__xml_search_mode__', SearchMode.STRICT)
 
         if parent_nsmap := getattr(cls, '__xml_nsmap__', None):
